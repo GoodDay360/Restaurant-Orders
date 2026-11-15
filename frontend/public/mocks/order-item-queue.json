@@ -1,0 +1,8 @@
+[
+  { "id": 1, "table": 12, "name": "សម្លរម្ជូរ", "image": "/order-items/item-1.jpg", "amount": 2, "ready": 0, "note": "ស្ករច្រើនលើសលុប" },
+  { "id": 2, "table": 3, "name": "អាម៉ុកត្រី", "image": "/order-items/item-1.jpg", "amount": 1, "ready": 0, "note": "" },
+  { "id": 3, "table": 7, "name": "ឡុកឡាក់", "image": "/order-items/item-1.jpg", "amount": 3, "ready": 1, "note": "កុំដាក់ម្ទេស" },
+  { "id": 4, "table": 5, "name": "គុយទាវ", "image": "/order-items/item-1.jpg", "amount": 4, "ready": 2, "note": "២ចាន មិនដាក់សណ្តែក\n២ចាន ដាក់ម្ទេសច្រើន" },
+  { "id": 5, "table": 1, "name": "បាយឆា", "image": "/order-items/item-1.jpg", "amount": 1, "ready": 0, "note": "" },
+  { "id": 6, "table": 9, "name": "កាហ្វេទឹកដោះគោទឹកកក", "image": "/order-items/item-1.jpg", "amount": 2, "ready": 0, "note": "ទឹកកកតិច" }
+]
