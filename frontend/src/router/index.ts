@@ -14,11 +14,22 @@ const router = createRouter({
       name: "order",
       component: () => import("../views/OrderView/OrderView.vue"),
     },
+    {
+      path: "/order-items/:id",
+      name: "order-item-detail",
+      component: () => import("../views/OrderItemDetailView/OrderItemDetailView.vue"),
+    },
 
     {
       path: "/orderqueue",
       name: "orderqueue",
       component: () => import("../views/OrderQueueView/OrderQueueView.vue"),
+    },
+
+    {
+      path: "/manager",
+      name: "manager",
+      component: () => import("../views/ManagerView/ManagerView.vue"),
     },
 
   ],

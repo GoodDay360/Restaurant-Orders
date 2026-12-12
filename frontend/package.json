@@ -17,6 +17,8 @@
   "dependencies": {
     "@mdi/font": "^7.4.47",
     "@tailwindcss/vite": "^4.3.5",
+    "animate.css": "^4.1.1",
+    "aos": "^2.3.4",
     "pinia": "^4.0.3",
     "tailwindcss": "^4.3.5",
     "vue": "^3.5.42",
@@ -25,6 +27,7 @@
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.5",
+    "@types/aos": "^3.0.8",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^24.13.4",
     "@vitejs/plugin-vue": "^6.0.8",

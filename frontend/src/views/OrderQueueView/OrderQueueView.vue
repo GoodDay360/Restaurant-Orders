@@ -1,15 +1,31 @@
 <script setup lang="ts">
+/*
+ * Kitchen queue page.
+ * Loads the pending order lines and shows one at a time in a carousel.
+ * A cook can mark one portion ready; when ready reaches amount the line
+ * leaves the queue. Loading, error and empty states are handled here.
+ */
 import type { OrderItemQueue } from '@/types.ts';
 import OrderItemQueueCard from './components/OrderItemQueueCard.vue';
-import { onMounted, ref } from 'vue';
+import { nextTick, onMounted, ref } from 'vue';
+import AOS from 'aos';
 import { GetOrderItemQueue } from './api/order_item_queue.ts';
+import LogoutButton from '@/components/LogoutButton.vue';
 
 const OrderItemQueueData = ref<OrderItemQueue[]>([])
 const CurrentSlide = ref(0)
+const Loading = ref(true)
+const ErrorMessage = ref('')
 
 onMounted(async ()=>{
-  const data = await GetOrderItemQueue();
-  OrderItemQueueData.value = data;
+  try {
+    OrderItemQueueData.value = await GetOrderItemQueue();
+  } catch {
+    ErrorMessage.value = 'Failed to load the order queue';
+  } finally {
+    Loading.value = false;
+    nextTick(() => AOS.refreshHard())
+  }
 })
 
 function ReadyOrderItem(item: OrderItemQueue){
@@ -28,29 +44,48 @@ function ReadyOrderItem(item: OrderItemQueue){
 </script>
 
 <template>
-  <div 
-    class="
-      w-full h-dvh
-      flex flex-col items-center
-      bg-primary 
-    "
-  >
-    <!-- Top Bar -->
-    <div
-      class="w-full bg-secondary px-5 flex flex-row items-center gap-5 justify-between"
-    >
-      <h2
-        class="text-secondary-text"
-      >Order Queues</h2>
-      <v-icon-btn color="primary" icon="mdi-menu" icon-color="primary-text" class="rounded-sm"/>
-
+  <div class="flex h-dvh w-full flex-col items-center bg-primary">
+    <!-- Top bar -->
+    <div class="flex w-full items-center justify-between gap-5 bg-secondary px-5 py-2.5">
+      <div class="flex items-baseline gap-3">
+        <h2 class="text-secondary-text">Order Queues</h2>
+        <span
+          v-if="!Loading && !ErrorMessage && OrderItemQueueData.length"
+          class="text-sm text-secondary-text/60"
+        >
+          {{ CurrentSlide + 1 }} / {{ OrderItemQueueData.length }}
+        </span>
+      </div>
+      <logout-button />
     </div>
 
-    <!-- Main -->
-    <v-carousel 
-      v-if="OrderItemQueueData.length"
+    <!-- Loading -->
+    <div
+      v-if="Loading"
+      class="m-auto flex flex-col items-center gap-3"
+    >
+      <v-progress-circular indeterminate color="secondary" />
+      <p class="m-0 text-sm text-secondary/60">Loading queue...</p>
+    </div>
+
+    <!-- Error -->
+    <div
+      v-else-if="ErrorMessage"
+      class="m-auto flex flex-col items-center gap-2 px-6 text-center"
+    >
+      <v-icon icon="mdi-alert-circle-outline" color="error" size="40" />
+      <p class="m-0 text-xl font-semibold text-error">{{ ErrorMessage }}</p>
+    </div>
+
+    <!-- Queue -->
+    <v-carousel
+      v-else-if="OrderItemQueueData.length"
       v-model="CurrentSlide"
-      hide-delimiters progress="accent" height="100%"
+      data-aos="fade-up"
+      data-aos-delay="80"
+      hide-delimiters
+      height="100%"
+      progress="accent"
     >
       <order-item-queue-card
         v-for="n in OrderItemQueueData"
@@ -59,14 +94,15 @@ function ReadyOrderItem(item: OrderItemQueue){
         @ready="ReadyOrderItem(n)"
       />
     </v-carousel>
-    <p
+
+    <!-- Empty -->
+    <div
       v-else
-      class="m-auto text-2xl"
-    >No orders</p>
-
-
+      class="m-auto flex flex-col items-center gap-2 px-6 text-center"
+    >
+      <v-icon icon="mdi-clipboard-check-outline" color="secondary" size="44" />
+      <p class="m-0 text-2xl font-semibold text-secondary">No orders</p>
+      <p class="m-0 text-sm text-secondary/60">New orders will appear here.</p>
+    </div>
   </div>
-
 </template>
-
-<style scoped src="./OrderQueueView.css"></style>

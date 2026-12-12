@@ -134,11 +134,30 @@ The system is a standalone web application with a single-page frontend (CSR) and
 - US10 Manage settings (manager)
 - Filter and pagination on lists
 
+### 4.1 Frontend prototype status (2026-12-12)
+
+| Story | Status |
+|---|---|
+| US1 Log in | Done |
+| US2 Go to my role's page | Done |
+| US3 Browse menu | Done |
+| US4 Search menu | Done |
+| US5 See kitchen queue | Done |
+| US6 Mark items as ready | Done |
+| US7 Default tax and discount | Done |
+| US8 Take an order and send it to the kitchen | In progress (cart, amounts and totals done; `POST /orders` exists on the backend, frontend not connected yet) |
+| US9 Manage menu | In progress (manager page lists the menu, hides/shows items and adds new items on mock data; edit/delete not started) |
+| US10 Manage settings | In progress (manager settings form on mock data; not connected to the API) |
+
+The frontend still runs on mock JSON. The M2 backend (NestJS + Prisma +
+PostgreSQL in Docker) already implements the API for these stories; the
+frontend will call it from M3, together with login and role guards.
+
 ## 5. Entities
 
 | Entity | Main attributes | Relations |
 |---|---|---|
-| User | id, name, email, password, role (WAITER, KITCHEN, MANAGER) | A waiter has many Orders |
+| User | id, name, email, passwordHash, role (WAITER, KITCHEN, MANAGER) | A waiter has many Orders |
 | MenuItem | id, name, price, image, available | Used in many OrderItems |
 | Table | id, number, seats | Has many Orders |
 | Order | id, tableId, waiterId, status, note, tax, discount, createdAt | Belongs to one Table and one User (waiter), has many OrderItems |
@@ -147,15 +166,17 @@ The system is a standalone web application with a single-page frontend (CSR) and
 
 ## 6. Stretch Feature
 
-- Khmer and English language switch (using vue-i18n), so staff can use the app in the language they are most comfortable with.
+Search, filter and pagination.
+
+- The waiter can search the menu (already in the frontend prototype), filter it by category or availability, and see 10 items per page.
+- The filter and page state stay in the URL so a refresh keeps the same list.
+- The backend already does the filtering and pagination (M2); the frontend still filters the mock data until M3.
 
 ## 7. Functional Requirements
 
 ### 7.1 Allowed status rules
 
-The backend shall enforce this state machine. Any other transition shall return status 409 with a readable message.
-
-The status rules shown below are just a brief brainstorm. It might change later.
+The backend enforces this state machine (`orders.service.ts`). Any other transition returns status 409 with a readable message. Role checks are added in M3 with the authentication guards.
 
 | From | To | Allowed role |
 |---|---|---|
@@ -168,7 +189,8 @@ The status rules shown below are just a brief brainstorm. It might change later.
 
 ### 7.2 Validation rules
 
-The validation rules shown below are just a brief brainstorm. It might change later.
+These rules are implemented in the backend DTOs (M2); the frontend forms keep
+checking the same rules before sending a request.
 
 | Field | Rule |
 |---|---|
@@ -180,7 +202,6 @@ The validation rules shown below are just a brief brainstorm. It might change la
 | note | At most 140 characters |
 | table number | Any integer (As long as manager set availability of it existence) |
 | seats | Any integer (As long as manager set availability of it existence) |
-| languages | Khmer, English (Using vue-i18n) |
 
 ### 7.3 Error handling
 

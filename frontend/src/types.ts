@@ -1,8 +1,17 @@
+export type Category = 'soup' | 'dry' | 'spicy' | 'fried' | 'steamed' | 'drinks'
+
 export interface OrderItem{
   id: number,
   name: string,
   price: number,
-  image: string
+  image: string,
+  category: Category,
+  available: boolean
+}
+
+export interface OrderLine{
+  item: OrderItem,
+  amount: number
 }
 
 export interface OrderItemQueue{
@@ -15,7 +24,7 @@ export interface OrderItemQueue{
   note: string
 }
 
-export type Role = 'waiter' | 'kitchen'
+export type Role = 'waiter' | 'kitchen' | 'manager'
 
 export interface User {
   id: number,
